@@ -8,10 +8,14 @@ import pandas as pd
 
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
-from fastapi import FastAPI, HTTPException, Depends
+from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 
 from sqlalchemy.orm import Session
+
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 
 from backend.gemini_service import ask_gemini
 from backend.database import get_db
@@ -33,6 +37,20 @@ app = FastAPI(
     title="RetailPulse AI API",
     description="Retail intelligence and analytics backend",
     version="1.0.0"
+)
+
+
+# =====================================================
+# RATE LIMITING CONFIGURATION
+# =====================================================
+
+limiter = Limiter(key_func=get_remote_address)
+
+app.state.limiter = limiter
+
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler
 )
 
 
@@ -558,17 +576,19 @@ def delete_conversation(
 # =====================================================
 
 @app.post("/api/copilot/ask")
+@limiter.limit("10/minute")
 def copilot_ask(
-    request: CopilotRequest,
+    request: Request,
+    copilot_request: CopilotRequest,
     db: Session = Depends(get_db)
 ):
     try:
         # Find an existing conversation or create a new one.
-        if request.conversation_id:
+        if copilot_request.conversation_id:
             conversation = (
                 db.query(Conversation)
                 .filter(
-                    Conversation.id == request.conversation_id
+                    Conversation.id == copilot_request.conversation_id
                 )
                 .first()
             )
@@ -599,7 +619,7 @@ def copilot_ask(
 
         else:
             conversation = Conversation(
-                title=request.question[:60]
+                title=copilot_request.question[:60]
             )
 
             db.add(conversation)
@@ -608,24 +628,24 @@ def copilot_ask(
             # Temporary compatibility with the previous frontend.
             history = [
                 message.model_dump()
-                for message in request.history
+                for message in copilot_request.history
             ]
 
         # Ask Gemini using the conversation context.
         answer = ask_gemini(
-            request.question,
+            copilot_request.question,
             history
         )
 
         # Set the first question as the conversation title.
         if not conversation.messages:
-            conversation.title = request.question[:60]
+            conversation.title = copilot_request.question[:60]
 
         # Save the user's question.
         user_message = Message(
             conversation_id=conversation.id,
             role="user",
-            content=request.question
+            content=copilot_request.question
         )
 
         # Save Gemini's response.
@@ -645,7 +665,7 @@ def copilot_ask(
 
         return {
             "success": True,
-            "question": request.question,
+            "question": copilot_request.question,
             "answer": answer,
             "conversation_id": str(conversation.id)
         }
