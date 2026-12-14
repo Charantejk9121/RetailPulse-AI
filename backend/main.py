@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.responses import JSONResponse
 
 from sqlalchemy.orm import Session
 
@@ -79,6 +80,123 @@ app.add_middleware(
 
 
 # =====================================================
+# REQUEST BODY SIZE LIMIT
+# =====================================================
+
+MAX_REQUEST_BODY_SIZE = 1 * 1024 * 1024  # 1 MB
+
+
+class RequestSizeLimitMiddleware:
+
+    def __init__(self, app, max_body_size=MAX_REQUEST_BODY_SIZE):
+        self.app = app
+        self.max_body_size = max_body_size
+
+    async def __call__(self, scope, receive, send):
+
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        headers = dict(scope.get("headers", []))
+        content_length = headers.get(b"content-length")
+
+        if content_length:
+            try:
+                if int(content_length) > self.max_body_size:
+                    await self.send_error(
+                        scope,
+                        receive,
+                        send,
+                        413,
+                        "Request body too large. Maximum allowed size is 1 MB."
+                    )
+                    return
+
+            except ValueError:
+                await self.send_error(
+                    scope,
+                    receive,
+                    send,
+                    400,
+                    "Invalid Content-Length header."
+                )
+                return
+
+        body_chunks = []
+        body_size = 0
+
+        while True:
+            message = await receive()
+
+            if message["type"] == "http.disconnect":
+                return
+
+            if message["type"] != "http.request":
+                continue
+
+            chunk = message.get("body", b"")
+            body_size += len(chunk)
+
+            if body_size > self.max_body_size:
+                await self.send_error(
+                    scope,
+                    receive,
+                    send,
+                    413,
+                    "Request body too large. Maximum allowed size is 1 MB."
+                )
+                return
+
+            body_chunks.append(chunk)
+
+            if not message.get("more_body", False):
+                break
+
+        body = b"".join(body_chunks)
+        body_sent = False
+
+        async def replay_receive():
+
+            nonlocal body_sent
+
+            if not body_sent:
+                body_sent = True
+
+                return {
+                    "type": "http.request",
+                    "body": body,
+                    "more_body": False
+                }
+
+            return await receive()
+
+        await self.app(scope, replay_receive, send)
+
+    async def send_error(
+        self,
+        scope,
+        receive,
+        send,
+        status_code,
+        detail
+    ):
+
+        response = JSONResponse(
+            status_code=status_code,
+            content={"detail": detail}
+        )
+
+        await response(scope, receive, send)
+
+
+app.add_middleware(
+    RequestSizeLimitMiddleware,
+    max_body_size=MAX_REQUEST_BODY_SIZE
+)
+
+
+# =====================================================
 # PROJECT PATHS
 # =====================================================
 
@@ -103,6 +221,7 @@ INVENTORY_FILE = FORECAST_DIR / "inventory_intelligence.csv"
 # =====================================================
 
 def load_csv(file_path: Path, error_message: str):
+
     try:
         return pd.read_csv(file_path)
 
@@ -112,10 +231,10 @@ def load_csv(file_path: Path, error_message: str):
             detail=error_message
         )
 
-    except Exception as e:
+    except Exception:
         raise HTTPException(
             status_code=500,
-            detail=str(e)
+            detail="Unable to load the requested dataset."
         )
 
 
@@ -125,6 +244,7 @@ def load_csv(file_path: Path, error_message: str):
 
 @app.get("/")
 def home():
+
     return {
         "message": "Welcome to RetailPulse AI API",
         "status": "running"
@@ -133,6 +253,7 @@ def home():
 
 @app.get("/health")
 def health_check():
+
     return {
         "status": "healthy",
         "service": "RetailPulse AI Backend"
@@ -145,6 +266,7 @@ def health_check():
 
 @app.get("/api/sales/monthly")
 def get_monthly_sales():
+
     df = load_csv(
         MONTHLY_SALES_FILE,
         "Monthly sales dataset not found."
@@ -163,6 +285,7 @@ def get_monthly_sales():
 
 @app.get("/api/sales/summary")
 def get_sales_summary():
+
     df = load_csv(
         BUSINESS_KPIS_FILE,
         "Business KPI dataset not found."
@@ -171,6 +294,7 @@ def get_sales_summary():
     metrics = dict(zip(df["Metric"], df["Value"]))
 
     try:
+
         return {
             "success": True,
             "source": "Historical Online Retail II dataset",
@@ -187,10 +311,11 @@ def get_sales_summary():
             }
         }
 
-    except (KeyError, ValueError, TypeError) as e:
+    except (KeyError, ValueError, TypeError):
+
         raise HTTPException(
             status_code=500,
-            detail=f"Invalid KPI data: {str(e)}"
+            detail="Invalid KPI data."
         )
 
 
@@ -200,6 +325,7 @@ def get_sales_summary():
 
 @app.get("/api/products/top")
 def get_top_products():
+
     df = load_csv(
         TOP_PRODUCTS_FILE,
         "Top products dataset not found."
@@ -227,6 +353,7 @@ def get_top_products():
 
 @app.get("/api/customers/segments")
 def get_customer_segments():
+
     df = load_csv(
         CUSTOMER_SEGMENTS_FILE,
         "Customer segmentation dataset not found."
@@ -248,6 +375,7 @@ def get_customer_segments():
 
 @app.get("/api/forecasting/models")
 def get_forecasting_models():
+
     df = load_csv(
         MODEL_EVALUATION_FILE,
         "Forecast model evaluation dataset not found."
@@ -263,14 +391,15 @@ def get_forecasting_models():
     return {
         "success": True,
         "source": "Historical rolling-origin model benchmark",
-        "total_models": len(records),
         "forecast_count_per_model": 27,
+        "total_models": len(records),
         "data": records
     }
 
 
 @app.get("/api/forecasting/predictions")
 def get_demand_forecasts():
+
     df = load_csv(
         FORECAST_FILE,
         "Demand forecast dataset not found."
@@ -289,6 +418,7 @@ def get_demand_forecasts():
 
 @app.get("/api/forecasting/uncertainty")
 def get_forecast_uncertainty():
+
     df = load_csv(
         UNCERTAINTY_FILE,
         "Forecast uncertainty dataset not found."
@@ -310,6 +440,7 @@ def get_forecast_uncertainty():
 
 @app.get("/api/forecasting/summary")
 def get_forecasting_summary():
+
     models_df = load_csv(
         MODEL_EVALUATION_FILE,
         "Forecast model evaluation dataset not found."
@@ -357,9 +488,10 @@ def get_forecasting_summary():
 
 @app.get("/api/inventory/summary")
 def get_inventory_summary():
+
     df = load_csv(
         INVENTORY_FILE,
-        "Inventory intelligence data not found"
+        "Inventory intelligence data not found."
     )
 
     return {
@@ -383,9 +515,10 @@ def get_inventory_summary():
 
 @app.get("/api/inventory/products")
 def get_inventory_products():
+
     df = load_csv(
         INVENTORY_FILE,
-        "Inventory intelligence data not found"
+        "Inventory intelligence data not found."
     )
 
     return {
@@ -398,9 +531,10 @@ def get_inventory_products():
 
 @app.get("/api/inventory/actions")
 def get_inventory_actions():
+
     df = load_csv(
         INVENTORY_FILE,
-        "Inventory intelligence data not found"
+        "Inventory intelligence data not found."
     )
 
     columns = [
@@ -430,6 +564,7 @@ def get_inventory_actions():
 # =====================================================
 
 class ChatMessage(BaseModel):
+
     role: str = Field(
         pattern="^(user|assistant)$"
     )
@@ -441,6 +576,7 @@ class ChatMessage(BaseModel):
 
 
 class CopilotRequest(BaseModel):
+
     question: str = Field(
         min_length=2,
         max_length=2000,
@@ -456,13 +592,14 @@ class CopilotRequest(BaseModel):
 
 
 # =====================================================
-# AI COPILOT - CONVERSATION MANAGEMENT
+# AI COPILOT - CREATE CONVERSATION
 # =====================================================
 
 @app.post("/api/copilot/conversations")
 def create_conversation(
     db: Session = Depends(get_db)
 ):
+
     conversation = Conversation(
         title="New Conversation"
     )
@@ -482,10 +619,15 @@ def create_conversation(
     }
 
 
+# =====================================================
+# AI COPILOT - LIST CONVERSATIONS
+# =====================================================
+
 @app.get("/api/copilot/conversations")
 def get_conversations(
     db: Session = Depends(get_db)
 ):
+
     conversations = (
         db.query(Conversation)
         .order_by(Conversation.updated_at.desc())
@@ -508,11 +650,16 @@ def get_conversations(
     }
 
 
+# =====================================================
+# AI COPILOT - GET CONVERSATION
+# =====================================================
+
 @app.get("/api/copilot/conversations/{conversation_id}")
 def get_conversation(
     conversation_id: UUID,
     db: Session = Depends(get_db)
 ):
+
     conversation = (
         db.query(Conversation)
         .filter(Conversation.id == conversation_id)
@@ -545,11 +692,16 @@ def get_conversation(
     }
 
 
+# =====================================================
+# AI COPILOT - DELETE CONVERSATION
+# =====================================================
+
 @app.delete("/api/copilot/conversations/{conversation_id}")
 def delete_conversation(
     conversation_id: UUID,
     db: Session = Depends(get_db)
 ):
+
     conversation = (
         db.query(Conversation)
         .filter(Conversation.id == conversation_id)
@@ -582,9 +734,11 @@ def copilot_ask(
     copilot_request: CopilotRequest,
     db: Session = Depends(get_db)
 ):
+
     try:
-        # Find an existing conversation or create a new one.
+
         if copilot_request.conversation_id:
+
             conversation = (
                 db.query(Conversation)
                 .filter(
@@ -599,7 +753,6 @@ def copilot_ask(
                     detail="Conversation not found."
                 )
 
-            # Load previous messages from PostgreSQL.
             previous_messages = (
                 db.query(Message)
                 .filter(
@@ -618,6 +771,7 @@ def copilot_ask(
             ]
 
         else:
+
             conversation = Conversation(
                 title=copilot_request.question[:60]
             )
@@ -625,30 +779,25 @@ def copilot_ask(
             db.add(conversation)
             db.flush()
 
-            # Temporary compatibility with the previous frontend.
             history = [
                 message.model_dump()
                 for message in copilot_request.history
             ]
 
-        # Ask Gemini using the conversation context.
         answer = ask_gemini(
             copilot_request.question,
             history
         )
 
-        # Set the first question as the conversation title.
         if not conversation.messages:
             conversation.title = copilot_request.question[:60]
 
-        # Save the user's question.
         user_message = Message(
             conversation_id=conversation.id,
             role="user",
             content=copilot_request.question
         )
 
-        # Save Gemini's response.
         assistant_message = Message(
             conversation_id=conversation.id,
             role="assistant",
@@ -679,5 +828,8 @@ def copilot_ask(
 
         raise HTTPException(
             status_code=502,
-            detail="The AI Copilot could not process your question. Please try again."
+            detail=(
+                "The AI Copilot could not process your question. "
+                "Please try again."
+            )
         )
