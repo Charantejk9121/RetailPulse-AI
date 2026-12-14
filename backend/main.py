@@ -1,10 +1,12 @@
 
+import os
 from pathlib import Path
 from datetime import datetime, timezone
 from uuid import UUID
 
 import pandas as pd
 
+from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 from fastapi import FastAPI, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,16 +18,42 @@ from backend.database import get_db
 from backend.models import Conversation, Message
 
 
+# =====================================================
+# ENVIRONMENT CONFIGURATION
+# =====================================================
+
+load_dotenv()
+
+
+# =====================================================
+# FASTAPI APPLICATION
+# =====================================================
+
 app = FastAPI(
     title="RetailPulse AI API",
     description="Retail intelligence and analytics backend",
     version="1.0.0"
 )
 
-# Allow React frontend to communicate with FastAPI
+
+# =====================================================
+# CORS CONFIGURATION
+# =====================================================
+
+FRONTEND_URLS = os.getenv(
+    "FRONTEND_URLS",
+    "http://localhost:5173"
+)
+
+allowed_origins = [
+    url.strip()
+    for url in FRONTEND_URLS.split(",")
+    if url.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=allowed_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -59,10 +87,18 @@ INVENTORY_FILE = FORECAST_DIR / "inventory_intelligence.csv"
 def load_csv(file_path: Path, error_message: str):
     try:
         return pd.read_csv(file_path)
+
     except FileNotFoundError:
-        raise HTTPException(status_code=404, detail=error_message)
+        raise HTTPException(
+            status_code=404,
+            detail=error_message
+        )
+
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
 
 
 # =====================================================
@@ -132,6 +168,7 @@ def get_sales_summary():
                 )
             }
         }
+
     except (KeyError, ValueError, TypeError) as e:
         raise HTTPException(
             status_code=500,
@@ -198,7 +235,10 @@ def get_forecasting_models():
         "Forecast model evaluation dataset not found."
     )
 
-    df = df.sort_values(by="MAE", ascending=True)
+    df = df.sort_values(
+        by="MAE",
+        ascending=True
+    )
 
     records = df.to_dict(orient="records")
 
