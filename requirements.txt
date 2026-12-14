@@ -1,0 +1,22 @@
+﻿# Backend API
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+
+# Data processing and analytics
+pandas==3.1.1
+numpy==2.5.5
+openpyxl==3.1.5
+
+# Data visualization
+matplotlib==3.11.2
+seaborn
+
+# AI integration
+google-genai==3.8.0
+
+# Database
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.10
+
+# Environment configuration
+python-dotenv==1.2.4

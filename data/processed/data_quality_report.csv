@@ -1,0 +1,10 @@
+Metric,Count
+Original records,1067371
+Exact duplicate rows removed,34335
+Cancellation records,19494
+Negative quantity records,22950
+Zero or negative price records,6207
+Total excluded records,59458
+Final clean sales records,1007913
+Missing customer IDs in clean data,228488
+Missing descriptions in clean data,0

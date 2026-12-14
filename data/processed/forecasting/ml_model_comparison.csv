@@ -1,0 +1,4 @@
+Model,Forecast_Count,MAE,RMSE,MAPE,Bias
+Random Forest,12,1392.43,1657.47,33.8,-563.61
+Naive,12,1512.5,1977.06,36.06,-282.67
+Gradient Boosting,12,1746.5,2091.51,42.21,-536.99

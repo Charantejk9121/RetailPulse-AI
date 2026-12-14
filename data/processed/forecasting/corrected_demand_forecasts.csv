@@ -1,0 +1,10 @@
+StockCode,Forecast_Month,Forecast_Horizon,Last_Training_Month,Overall_Model,Overall_Forecast,Product_Model,Product_Forecast,Forecast_Type
+21212,2011-12-01,1,2011-11-01,Exponential Smoothing,2608.61,Moving Average,2707.0,Experimental
+21212,2012-01-01,2,2011-11-01,Exponential Smoothing,2608.61,Moving Average,2707.0,Experimental
+21212,2012-02-01,3,2011-11-01,Exponential Smoothing,2608.61,Moving Average,2707.0,Experimental
+84077,2011-12-01,1,2011-11-01,Exponential Smoothing,4365.53,Exponential Smoothing,4365.53,Experimental
+84077,2012-01-01,2,2011-11-01,Exponential Smoothing,4365.53,Exponential Smoothing,4365.53,Experimental
+84077,2012-02-01,3,2011-11-01,Exponential Smoothing,4365.53,Exponential Smoothing,4365.53,Experimental
+85099B,2011-12-01,1,2011-11-01,Exponential Smoothing,3985.51,Naive,5908.0,Experimental
+85099B,2012-01-01,2,2011-11-01,Exponential Smoothing,3985.51,Naive,5908.0,Experimental
+85099B,2012-02-01,3,2011-11-01,Exponential Smoothing,3985.51,Naive,5908.0,Experimental

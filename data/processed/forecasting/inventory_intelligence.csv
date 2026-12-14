@@ -1,0 +1,4 @@
+StockCode,Current_Stock,Average_Daily_Demand,Safety_Stock,Reorder_Point,Target_Stock_Level,Recommended_Order_Quantity,Projected_Stock_After_Order,Days_of_Inventory_Cover,Stockout_Risk,Inventory_Risk_Status,Lead_Time_Stock_Deficit,Action_Priority,Recommended_Action
+21212,1800,131.14600000000002,1343,3180,5278,3478,5278,13.725161270644929,High,Potential Stockout Before Replenishment,37,Urgent,Expedite Replenishment
+84077,2500,145.51666666666668,3116,6172,7482,4982,7482,17.18016263887298,High,Potential Stockout Before Replenishment,556,Urgent,Expedite Replenishment
+85099B,4200,132.85,1273,2602,5259,1059,5259,31.614602935641702,Low,Inventory Above Reorder Point,0,Routine,Place Replenishment Order

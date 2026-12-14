@@ -1,0 +1,7 @@
+Model,Validation,MAE,RMSE,MAPE
+Exponential Smoothing,Expanding 3-month rolling-origin,1300.658229992815,1817.771375458383,32.95026840423259
+Naive,Expanding 3-month rolling-origin,1494.851851851852,2154.804889337109,37.64867956547126
+Holt Trend,Expanding 3-month rolling-origin,1574.3098702178988,2095.210091719616,43.721017586955895
+Random Forest,Expanding rolling 1-step ML validation,1392.43,1657.47,33.8
+Naive,Expanding rolling 1-step ML validation,1512.5,1977.06,36.06
+Gradient Boosting,Expanding rolling 1-step ML validation,1746.5,2091.51,42.21

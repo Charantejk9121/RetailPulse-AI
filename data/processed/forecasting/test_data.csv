@@ -1,0 +1,19 @@
+StockCode,Month,Monthly_Units_Sold,Transaction_Lines,Unique_Orders,Sales_Observed,Observation_Status,Dataset
+21212,2011-06-01,1936,96,95,1,Observed Sales,Test
+21212,2011-07-01,2805,97,93,1,Observed Sales,Test
+21212,2011-08-01,3013,86,85,1,Observed Sales,Test
+21212,2011-09-01,3425,126,123,1,Observed Sales,Test
+21212,2011-10-01,2075,114,109,1,Observed Sales,Test
+21212,2011-11-01,2621,144,140,1,Observed Sales,Test
+84077,2011-06-01,2122,38,38,1,Observed Sales,Test
+84077,2011-07-01,3762,51,50,1,Observed Sales,Test
+84077,2011-08-01,2261,33,33,1,Observed Sales,Test
+84077,2011-09-01,3515,54,54,1,Observed Sales,Test
+84077,2011-10-01,8084,58,58,1,Observed Sales,Test
+84077,2011-11-01,4559,85,85,1,Observed Sales,Test
+85099B,2011-06-01,3681,183,181,1,Observed Sales,Test
+85099B,2011-07-01,3129,184,184,1,Observed Sales,Test
+85099B,2011-08-01,5402,179,177,1,Observed Sales,Test
+85099B,2011-09-01,4399,220,218,1,Observed Sales,Test
+85099B,2011-10-01,5412,194,189,1,Observed Sales,Test
+85099B,2011-11-01,5908,249,247,1,Observed Sales,Test

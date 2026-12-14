@@ -1,0 +1,4 @@
+StockCode,Current_Stock,Lead_Time_Days,Service_Level,Minimum_Order_Quantity,Supplier,Data_Source
+21212,1800,14,0.95,500,Simulated Supplier A,Simulated
+84077,2500,21,0.95,300,Simulated Supplier B,Simulated
+85099B,4200,10,0.95,400,Simulated Supplier C,Simulated

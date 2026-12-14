@@ -1,0 +1,26 @@
+Month,Products_Observed,Total_Units,Transaction_Lines,Unique_Orders,Days_In_Month,Month_Status
+2009-12-01,3057,425461,43453,42989,31,Historical Month - Verify Coverage
+2010-01-01,2687,390672,30317,29993,31,Historical Month - Verify Coverage
+2010-02-01,2577,381879,27952,27683,28,Historical Month - Verify Coverage
+2010-03-01,2888,526026,39841,39439,31,Historical Month - Verify Coverage
+2010-04-01,2594,366705,32858,32545,30,Historical Month - Verify Coverage
+2010-05-01,2574,395868,33383,33024,31,Historical Month - Verify Coverage
+2010-06-01,2720,406820,38391,37890,30,Historical Month - Verify Coverage
+2010-07-01,2612,337895,32112,31770,31,Historical Month - Verify Coverage
+2010-08-01,2688,472380,32109,31747,31,Historical Month - Verify Coverage
+2010-09-01,2719,583864,40630,40154,30,Historical Month - Verify Coverage
+2010-10-01,2842,619996,56953,56149,31,Historical Month - Verify Coverage
+2010-11-01,3033,725161,75035,73562,30,Historical Month - Verify Coverage
+2010-12-01,2788,358019,40991,40527,31,Historical Month - Verify Coverage
+2011-01-01,2573,387099,34060,33825,31,Historical Month - Verify Coverage
+2011-02-01,2398,282934,26882,26642,28,Historical Month - Verify Coverage
+2011-03-01,2503,376599,35497,35219,31,Historical Month - Verify Coverage
+2011-04-01,2459,307953,28882,28705,30,Historical Month - Verify Coverage
+2011-05-01,2458,395001,35917,35694,31,Historical Month - Verify Coverage
+2011-06-01,2625,388511,35716,35504,30,Historical Month - Verify Coverage
+2011-07-01,2670,399693,38395,38148,31,Historical Month - Verify Coverage
+2011-08-01,2596,421020,34264,34014,31,Historical Month - Verify Coverage
+2011-09-01,2733,569573,48900,48510,30,Historical Month - Verify Coverage
+2011-10-01,2857,621029,58537,57705,31,Historical Month - Verify Coverage
+2011-11-01,2939,751377,82004,80653,30,Historical Month - Verify Coverage
+2011-12-01,2470,313613,24834,24457,31,Potentially Incomplete - Verify Source End Date
